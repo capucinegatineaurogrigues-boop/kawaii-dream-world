@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DreamChat 🌸</title>
+<style>
+:root {
+  --bg:#fff0f7;
+  --panel:#fffafd;
+  --accent:#f4a8cc;
+  --accent2:#d9b8f5;
+  --text:#59465b;
+  --bubble:#fce2ef;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Trebuchet MS",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden;
+}
+.app{display:flex;height:100vh}
+.sidebar{
+  width:255px;
+  background:var(--panel);
+  border-right:1px solid #f1d8e8;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+.logo{font-size:23px;font-weight:bold;color:#d77eac}
+.new-chat,.settings-btn,.side-link{
+  border:0;background:#fce8f3;padding:12px;
+  border-radius:13px;color:var(--text);
+  cursor:pointer;text-align:left;font-size:14px;
+}
+.new-chat:hover,.settings-btn:hover,.side-link:hover{background:#f7d5e8}
+.side-title{font-size:12px;color:#b58ba8;margin-top:12px}
+.chat-list{display:flex;flex-direction:column;gap:7px}
+.chat-item{padding:10px;border-radius:10px;background:#fff3f9;font-size:13px;cursor:pointer}
+.sidebar-bottom{margin-top:auto;display:grid;gap:8px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{
+  height:65px;background:var(--panel);
+  border-bottom:1px solid #f1d8e8;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 25px;
+}
+.top-title{font-weight:bold;font-size:17px}
+.top-actions{display:flex;gap:8px}
+.small-btn{
+  border:0;background:#fce8f3;padding:10px 13px;
+  border-radius:12px;cursor:pointer;color:var(--text)
+}
+.chat-area{
+  flex:1;overflow-y:auto;padding:30px;
+  display:flex;flex-direction:column;gap:18px;
+}
+.welcome{text-align:center;margin:auto;max-width:550px}
+.welcome .flower{font-size:55px}
+.welcome h1{color:#d77eac}
+.welcome p{line-height:1.6;color:#977a91}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:22px}
+.suggestion{
+  background:white;border:1px solid #f0cce0;
+  color:#916781;padding:11px 15px;border-radius:20px;cursor:pointer
+}
+.message{display:flex;gap:10px;max-width:80%;align-items:flex-start}
+.message.user{align-self:flex-end;flex-direction:row-reverse}
+.avatar{
+  width:34px;height:34px;flex-shrink:0;
+  background:#f6c6df;border-radius:50%;
+  display:grid;place-items:center
+}
+.bubble{padding:13px 17px;border-radius:17px;background:white;line-height:1.5;white-space:pre-wrap}
+.message.user .bubble{background:var(--bubble)}
+.input-area{padding:16px 25px 22px;background:var(--panel);border-top:1px solid #f1d8e8}
+.input-box{
+  display:flex;gap:10px;max-width:900px;margin:auto;
+  background:white;border:1px solid #efcde0;
+  padding:9px;border-radius:18px;align-items:flex-end
+}
+textarea{
+  flex:1;border:0;outline:0;resize:none;
+  font:inherit;color:var(--text);padding:10px;
+  min-height:42px;max-height:120px;background:transparent
+}
+.send-btn{
+  border:0;background:var(--accent);color:white;
+  padding:12px 18px;border-radius:13px;cursor:pointer;font-weight:bold
+}
+.send-btn:hover{background:#e58db9}
+.hint{text-align:center;font-size:11px;color:#b69aad;margin-top:10px}
+.overlay{
+  position:fixed;inset:0;background:#60465b77;
+  display:none;align-items:center;justify-content:center;padding:15px;
+}
+.overlay.show{display:flex}
+.settings{
+  width:min(600px,100%);max-height:90vh;overflow-y:auto;
+  background:#fffafd;border-radius:23px;padding:24px;
+  box-shadow:0 15px 50px #58314b33
+}
+.settings-head{display:flex;justify-content:space-between;align-items:center}
+.settings-head h2{color:#d77eac}
+.close-btn{border:0;background:#fce8f3;border-radius:50%;width:35px;height:35px;cursor:pointer}
+.setting-group{margin:22px 0}
+.setting-group h3{font-size:15px;margin-bottom:12px}
+.options{display:flex;flex-wrap:wrap;gap:9px}
+.option{
+  padding:10px 13px;border:1px solid #efd0e2;
+  background:white;color:var(--text);border-radius:13px;cursor:pointer
+}
+.option.active{background:#f8d8e9;border-color:#df91bb}
+.setting-input{
+  width:100%;padding:12px;border:1px solid #efcde0;
+  border-radius:12px;font:inherit;outline:none
+}
+.color-input{width:50px;height:38px;border:0;background:none;cursor:pointer}
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:#59465b;color:white;padding:11px 18px;border-radius:20px;
+  display:none;font-size:13px
+}
+@media(max-width:650px){
+ .sidebar{width:65px;padding:10px;align-items:center}
+ .logo{font-size:20px}
+ .sidebar .new-chat{font-size:0}
+ .sidebar .new-chat:after{content:"＋";font-size:20px}
+ .side-title,.chat-list,.sidebar-bottom .side-link span{display:none}
+ .sidebar-bottom{width:100%}
+ .settings-btn{font-size:0;text-align:center}
+ .settings-btn:after{content:"⚙️";font-size:18px}
+ .topbar{padding:0 12px}
+ .chat-area{padding:16px}
+ .message{max-width:95%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">🌸 DreamChat</div>
+    <button class="new-chat" onclick="newChat()">＋ Nouveau chat</button>
+    <div class="side-title">TES CONVERSATIONS</div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-bottom">
+      <button class="settings-btn" onclick="openSettings()">⚙️ Paramètres</button>
+      <button class="side-link" onclick="showAbout()">💗 <span>À propos</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-title" id="assistantTitle">DreamChat 🌷</div>
+      <div class="top-actions">
+        <button class="small-btn" onclick="openSettings()">⚙️ Réglages</button>
+        <button class="small-btn" onclick="clearChat()">🗑️</button>
+      </div>
+    </header>
+
+    <section class="chat-area" id="chatArea">
+      <div class="welcome" id="welcome">
+        <div class="flower">🌷✨🌸</div>
+        <h1>Bienvenue dans ton petit univers !</h1>
+        <p>Un espace doux et créatif pour discuter, imaginer et rêver. Que souhaites-tu faire aujourd'hui ?</p>
+        <div class="suggestions">
+          <button class="suggestion" onclick="quickSend('Raconte-moi une histoire magique')">🧚 Une histoire magique</button>
+          <button class="suggestion" onclick="quickSend('Donne-moi une idée créative')">🎨 Une idée créative</button>
+          <button class="suggestion" onclick="quickSend('Aide-moi à organiser ma journée')">🌼 Organiser ma journée</button>
+          <button class="suggestion" onclick="quickSend('Inventons un monde imaginaire')">🌙 Un monde imaginaire</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="input-area">
+      <div class="input-box">
+        <textarea id="userInput" placeholder="Écris ton message ici... 💌" rows="1"></textarea>
+        <button class="send-btn" onclick="sendMessage()">Envoyer ✨</button>
+      </div>
+      <div class="hint">DreamChat est une maquette interactive : ses réponses sont simulées localement.</div>
+    </footer>
+  </main>
+</div>
+
+<div class="overlay" id="settingsOverlay" onclick="outsideClose(event)">
+  <div class="settings">
+    <div class="settings-head">
+      <h2>⚙️ Personnaliser DreamChat</h2>
+      <button class="close-btn" onclick="closeSettings()">✕</button>
+    </div>
+
+    <div class="setting-group">
+      <h3>💗 Nom de ton assistant</h3>
+      <input class="setting-input" id="assistantName" value="DreamChat" oninput="updateName()">
+    </div>
+
+    <div class="setting-group">
+      <h3>🌸 Personnalité</h3>
+      <div class="options" id="personalityOptions">
+        <button class="option active" onclick="setPersonality('douce',this)">🌷 Douce & kawaii</button>
+        <button class="option" onclick="setPersonality('intelligente',this)">🧠 Intelligente</button>
+        <button class="option" onclick="setPersonality('drole',this)">😂 Drôle</button>
+        <button class="option" onclick="setPersonality('creative',this)">🎨 Créative</button>
+        <button class="option" onclick="setPersonality('pro',this)">💼 Professionnelle</button>
+        <button class="option" onclick="setPersonality('calme',this)">🌙 Calme</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>🎀 Thème de couleurs</h3>
+      <div class="options" id="themeOptions">
+        <button class="option active" onclick="setTheme('rose',this)">🌸 Rose</button>
+        <button class="option" onclick="setTheme('lavande',this)">💜 Lavande</button>
+        <button class="option" onclick="setTheme('bleu',this)">🩵 Bleu</button>
+        <button class="option" onclick="setTheme('menthe',this)">🍃 Menthe</button>
+        <button class="option" onclick="setTheme('nuit',this)">🌌 Nuit</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>✍️ Style des réponses</h3>
+      <div class="options">
+        <button class="option active" onclick="setLength('court',this)">Court</button>
+        <button class="option" onclick="setLength('normal',this)">Normal</button>
+        <button class="option" onclick="setLength('detaille',this)">Détaillé</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <h3>🖌️ Couleur personnalisée</h3>
+      <input type="color" class="color-input" value="#f4a8cc" onchange="customColor(this.value)">
+    </div>
+
+    <div class="setting-group">
+      <h3>💌 Message d'accueil</h3>
+      <input class="setting-input" id="welcomeText" value="Bienvenue dans ton petit univers !" onchange="changeWelcome()">
+    </div>
+    <button class="send-btn" onclick="closeSettings()">Enregistrer et fermer ✓</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let personality = "douce";
+let responseLength = "normal";
+let currentChat = 1;
+let chats = [{id:1,title:"Nouvelle conversation",messages:[]}];
+
+const themes = {
+ rose:{bg:"#fff0f7",panel:"#fffafd",accent:"#f4a8cc",accent2:"#d9b8f5",text:"#59465b",bubble:"#fce2ef"},
+ lavande:{bg:"#f4efff",panel:"#fcfaff",accent:"#b99ae9",accent2:"#d9b8f5",text:"#514467",bubble:"#e9ddff"},
+ bleu:{bg:"#edf7ff",panel:"#fbfdff",accent:"#91c9ed",accent2:"#b7dff5",text:"#40566b",bubble:"#dcefff"},
+ menthe:{bg:"#edfff7",panel:"#fbfffd",accent:"#91d9bd",accent2:"#bcebd7",text:"#426358",bubble:"#dcf5e9"},
+ nuit:{bg:"#28243b",panel:"#353047",accent:"#c29bea",accent2:"#9e9bdc",text:"#f4eaff",bubble:"#48415d"}
+};
+let currentTheme="rose";
+
+function applyTheme(name){
+ currentTheme=name;
+ const t=themes[name];
+ Object.entries(t).forEach(([key,value])=>{
+  document.documentElement.style.setProperty("--"+key,value);
+ });
+}
+function setTheme(name,btn){
+ applyTheme(name);
+ document.querySelectorAll("#themeOptions .option").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ toast("Thème modifié ✨");
+}
+function customColor(color){
+ document.documentElement.style.setProperty("--accent",color);
+ toast("Ta couleur est appliquée ! 🎨");
+}
+function setPersonality(value,btn){
+ personality=value;
+ document.querySelectorAll("#personalityOptions .option").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ toast("Personnalité changée ! 💗");
+}
+function setLength(value,btn){
+ responseLength=value;
+ btn.parentElement.querySelectorAll(".option").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ toast("Style de réponse modifié ✍️");
+}
+function updateName(){
+ const name=document.getElementById("assistantName").value.trim()||"DreamChat";
+ document.getElementById("assistantTitle").textContent=name+" 🌷";
+ document.querySelector(".logo").textContent="🌸 "+name;
+}
+function changeWelcome(){
+ document.querySelector(".welcome h1").textContent=document.getElementById("welcomeText").value;
+}
+function openSettings(){document.getElementById("settingsOverlay").classList.add("show")}
+function closeSettings(){document.getElementById("settingsOverlay").classList.remove("show")}
+function outsideClose(e){if(e.target.id==="settingsOverlay")closeSettings()}
+function toast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",2000);
+}
+function showAbout(){
+ alert("DreamChat 🌸\nUne maquette de chat personnalisable créée pour ton univers kawaii.\nLes réponses sont simulées : aucune IA externe n'est connectée.");
+}
+function newChat(){
+ currentChat++;
+ chats.push({id:currentChat,title:"Nouvelle conversation",messages:[]});
+ renderChatList();renderMessages();
+}
+function clearChat(){
+ const c=chats.find(x=>x.id===currentChat);
+ if(c)c.messages=[];
+ renderMessages();
+}
+function renderChatList(){
+ const list=document.getElementById("chatList");
+ list.innerHTML="";
+ chats.forEach(chat=>{
+  const el=document.createElement("div");
+  el.className="chat-item";
+  el.textContent="💬 "+chat.title;
+  el.onclick=()=>{currentChat=chat.id;renderMessages();renderChatList()};
+  if(chat.id===currentChat)el.style.background="#f6d5e8";
+  list.appendChild(el);
+ });
+}
+function renderMessages(){
+ const area=document.getElementById("chatArea");
+ area.innerHTML="";
+ const c=chats.find(x=>x.id===currentChat);
+ if(!c||!c.messages.length){
+  area.innerHTML=`<div class="welcome" id="welcome"><div class="flower">🌷✨🌸</div><h1>${escapeHTML(document.getElementById("welcomeText").value)}</h1><p>Un espace doux et créatif pour discuter, imaginer et rêver.</p><div class="suggestions"><button class="suggestion" onclick="quickSend('Raconte-moi une histoire magique')">🧚 Une histoire magique</button><button class="suggestion" onclick="quickSend('Donne-moi une idée créative')">🎨 Une idée créative</button><button class="suggestion" onclick="quickSend('Aide-moi à organiser ma journée')">🌼 Organiser ma journée</button></div></div>`;
+  return;
+ }
+ c.messages.forEach(m=>addBubble(m.text,m.role));
+ area.scrollTop=area.scrollHeight;
+}
+function escapeHTML(str){
+ return String(str).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function addBubble(text,role){
+ const area=document.getElementById("chatArea");
+ const msg=document.createElement("div");
+ msg.className="message "+role;
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent=role==="user"?"🌷":"✨";
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+ msg.append(avatar,bubble);
+ area.appendChild(msg);
+ area.scrollTop=area.scrollHeight;
+}
+function quickSend(text){
+ document.getElementById("userInput").value=text;
+ sendMessage();
+}
+function sendMessage(){
+ const input=document.getElementById("userInput");
+ const text=input.value.trim();
+ if(!text)return;
+ const c=chats.find(x=>x.id===currentChat);
+ c.messages.push({role:"user",text});
+ if(c.title==="Nouvelle conversation")c.title=text.slice(0,25);
+ input.value="";
+ renderChatList();
+ renderMessages();
+ const answer=makeResponse(text);
+ setTimeout(()=>{
+  const latest=chats.find(x=>x.id===currentChat);
+  if(latest){
+   latest.messages.push({role:"assistant",text:answer});
+   if(latest.id===currentChat)renderMessages();
+  }
+ },450);
+}
+function makeResponse(text){
+ const t=text.toLowerCase();
+ let answer="";
+ if(t.includes("histoire")||t.includes("magique")){
+  answer="Il était une fois, dans un royaume caché parmi les nuages, une petite étoile qui avait perdu son éclat. Une jeune exploratrice partit à sa recherche avec son carnet et son courage. Au bout du chemin, elle découvrit que la magie brillait déjà en elle. ✨🌷";
+ }else if(t.includes("idée")||t.includes("créatif")){
+  answer="Voici une idée créative : crée un carnet des petits bonheurs ! Décore chaque page avec une couleur, un sticker et une petite phrase positive. Tu peux aussi ajouter une page de rêves et une page de projets. 🎨";
+ }else if(t.includes("journée")||t.includes("organiser")){
+  answer="On peut organiser ta journée en douceur :\n🌸 Une chose importante à faire\n📚 Un moment pour apprendre\n🎨 Une activité créative\n☁️ Une pause tranquille\n💗 Un petit plaisir pour terminer.";
+ }else if(t.includes("bonjour")||t.includes("salut")||t.includes("coucou")){
+  answer="Coucou ! 🌸 Bienvenue dans ton petit univers. Que souhaites-tu découvrir aujourd'hui ?";
+ }else if(t.includes("rêve")){
+  answer="Imagine un jardin suspendu au-dessus des nuages, avec des fleurs lumineuses, des petits ponts et des étoiles qui dansent. 🌙✨";
+ }else{
+  const replies={
+   douce:["Merci de partager cela avec moi ! 🌸 On peut explorer ton idée ensemble, étape par étape.","C'est intéressant ! 💗 Raconte-moi un peu plus ce que tu imagines.","Je suis là pour t'aider à organiser tes idées avec douceur. 🌷"],
+   intelligente:["Analysons ton idée. Le plus utile est de commencer par définir ton objectif, puis de découper le travail en étapes.","Bonne question. On peut examiner les différentes possibilités et comparer leurs avantages.","Je te propose de structurer cela en trois parties : objectif, méthode et résultat attendu."],
+   drole:["Mon petit cerveau de pixels vient de sortir son carnet ! 😂 Explorons cette idée.","Alerte créativité ! 🚀 On a une mission à accomplir.","Ça mérite une réunion officielle avec trois peluches et un tableau blanc ! 🧸"],
+   creative:["Et si on transformait cette idée en un petit projet original ? Imagine des couleurs, des détails et une ambiance unique ! 🎨","J'imagine déjà un univers rempli de surprises, de motifs et de petites étoiles. ✨","On peut créer quelque chose d'inoubliable en mélangeant plusieurs idées !"],
+   pro:["Merci pour ton message. Je te propose de clarifier l'objectif, puis de définir les prochaines étapes.","Voici une approche structurée : identifier le besoin, étudier les possibilités et établir un plan d'action.","Nous pouvons organiser cette réflexion de façon simple et méthodique."],
+   calme:["Prenons le temps de réfléchir tranquillement. Chaque idée peut être explorée à son rythme. 🌙","Pas besoin de tout résoudre maintenant. Commençons par une petite étape.","On peut avancer doucement, une chose après l'autre. ☁️"]
+  };
+  const list=replies[personality]||replies.douce;
+  answer=list[Math.floor(Math.random()*list.length)];
+ }
+ if(responseLength==="court")answer=answer.split("\n")[0];
+ if(responseLength==="detaille")answer+="\n\nPour aller plus loin, tu peux noter tes idées, choisir ce qui te plaît le plus et avancer petit à petit. Si tu veux, nous pouvons développer chaque étape ensemble. 🌷";
+ return answer;
+}
+document.getElementById("userInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
+});
+renderChatList();
+</script>
+</body>
+</html>
